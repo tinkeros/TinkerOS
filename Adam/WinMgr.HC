@@ -1,6 +1,6 @@
 #help_index "Windows;Task/Delay"
 
-Bool fps_prof=FALSE;
+Bool fps_prof=FALSE,ms_l_cursor_set=FALSE;
 F64 fps_cnt=0, fps_sum=0;
 
 public U0 FPSProfReset()
@@ -420,6 +420,7 @@ CDoc *WinCursorPosSet(CTask *task,I64 msx,I64 msy,Bool set_cursor=TRUE)
   CDoc *res=NULL;
   Bool unlock;
   I64 x0,y0;
+  CDocEntry *doc_e;
   if (!task) task=Fs;
   if (WinInside(msx,msy,task))
   {
@@ -437,7 +438,16 @@ CDoc *WinCursorPosSet(CTask *task,I64 msx,I64 msy,Bool set_cursor=TRUE)
         DocRecalc(res,RECALCF_HAS_CURSOR);
         res->x=(msx-task->pix_left-task->scroll_x)/FONT_WIDTH +x0;
         res->y=(msy-task->pix_top -task->scroll_y)/FONT_HEIGHT+y0;
-        DocRecalc(res,RECALCt_FIND_CURSOR);
+        doc_e=res->head.last;
+        while (doc_e!=res && doc_e->type_u8!=DOCT_PMT)
+          doc_e=doc_e->last;
+        if (doc_e!=res && res->y>=doc_e->y) {
+          res->cur_entry=res;
+          res->cur_col=0;
+          DocRecalc(res);
+          res->best_d=0;
+        } else
+          DocRecalc(res,RECALCt_FIND_CURSOR);
         task->scroll_x=0;
         task->scroll_y=0;
         task->scroll_z=0;
@@ -828,11 +838,13 @@ wmt_start:
       {
         if (!old_ms.lb && ms.lb)
         {
+          ms_l_cursor_set=FALSE;
           if (doc=WinCursorPosSet(task,ms.pos.x,ms.pos.y))
           {
             DocLock(doc);
             if (doc->doc_signature==DOC_SIGNATURE_VAL)
             {
+              ms_l_cursor_set=!doc->best_d;
               doc_e=doc->cur_entry;
               if (doc_e!=doc)
               {
@@ -897,7 +909,7 @@ wmt_start:
             while (TaskValidate(task) && (ms.lb || ms.left_dbl_time));
             if (TaskValidate(task))
             {
-              if (msg_code==MSG_MS_L_UP)
+              if (msg_code==MSG_MS_L_UP && ms_l_cursor_set)
               {
                 if (doc->doc_signature==DOC_SIGNATURE_VAL)
                 {
@@ -924,6 +936,7 @@ wmt_start:
               else if (msg_code==MSG_MS_L_D_UP)
                 TaskMsg(task,0,MSG_KEY_DOWN,CH_ESC,0,0);
             }
+            ms_l_cursor_set=FALSE;
             old_ms.lb=FALSE;
             goto wmt_start;
           }

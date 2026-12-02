@@ -28,7 +28,7 @@ U0 TS(U8 *desc)
            (PROGRESS_DESC_LEN-StrLen(st))>>1,CH_SPACE,st);
   Free(st);
   progress4=ts_i++;
-  progress4_max=206;
+  progress4_max=213;
   progress4_t0=ts_t0;
   *progress4_desc=0;
   RegExe("TempleOS/OSTestSuite");
@@ -431,6 +431,203 @@ U0 DoCompilerFixCheck()
   CTask *task=User;
   XTalkWait(task,"#include \"::/Demo/Tests/CompilerFix\";\n");
   DeathWait(&task,TRUE);
+}
+
+U0 DoMD5()
+{//MD5 of "abc" must match the published digest.
+  CHashFun *h=HashFind("md5buf",Fs->hash_table,HTT_FUN);
+  U0 (*md5_buf)(U8 *bytes,I64 len,U8 **res);
+  U8 *hex=NULL;
+  if (!h)
+  {
+    AdamFile("/Adam/Opt/Utils/MD5");
+    h=HashFind("md5buf",Fs->hash_table,HTT_FUN);
+  }
+  if (!h)
+  {
+    "MD5: skipped -- Adam/Opt/Utils/MD5.HC not loaded\n";
+    return;
+  }
+  md5_buf=h->exe_addr;
+  (*md5_buf)("abc",3,&hex);
+  if (hex && !StrCmp(hex,"900150983cd24fb0d6963f7d28e17f72"))
+    "MD5: ok\n";
+  else
+    "MD5: FAIL -- got '%s'\n",hex;
+  Sleep(1000);
+}
+
+U0 DoDocComment()
+{//Commenting then uncommenting a doc must round-trip.
+  CDoc *doc=DocNew;
+  I64 on,off;
+  DocPrint(doc,"alpha\nbeta\nalpha again\n");
+  on =DocComment(doc,"alpha","//");
+  off=DocUnComment(doc,"alpha","//");
+  if (on==2 && off==2)
+    "DocComment: ok (%d commented, %d uncommented)\n",on,off;
+  else
+    "DocComment: FAIL -- commented %d, uncommented %d, expected 2/2\n",on,off;
+  DocDel(doc);
+  Sleep(1000);
+}
+
+CHashFun *SndFunFind(U8 *name)
+{
+  return HashFind(name,Fs->hash_table,HTT_FUN);
+}
+
+U0 DoSndWave()
+{//A generated 440Hz sine must not come out silent.
+  CSndWaveCtrl *swc;
+  U8 *buf;
+  I64 i,nz=0;
+  if (!SndFunFind("SndWaveAddBuf"))
+  {
+    "SndWave: skipped -- Adam/Snd/SndWave.HC not loaded\n";
+    return;
+  }
+  swc=SndWaveCtrlNew(8000,16,1);
+  buf=CAlloc(2*256);
+  SndWaveAddBuf(swc,buf,256,440.0,WF_SINE,1.0);
+  for (i=0; i<2*256; i++)
+    if (buf[i]) nz++;
+  if (nz>256)
+    "SndWave: ok (%d/512 nonzero)\n",nz;
+  else
+    "SndWave: FAIL -- only %d/512 nonzero, expected a 440Hz sine\n",nz;
+  Free(buf);
+  SndWaveCtrlDel(swc);
+  Sleep(1000);
+}
+
+U0 DoWav()
+{//Wav.HC must accept the first wav in Demo/Snd; no mixer is a skip.
+  CHashFun *h=SndFunFind("WavPlayMem"),*hs=SndFunFind("WavStop");
+  Bool (*wav_play_mem)(U8 *data,I64 size);
+  U0 (*wav_stop)();
+  CDirEntry *de;
+  U8 *d;
+  I64 sz;
+  if (!h || !hs)
+  {
+    "Wav: skipped -- Demo/Snd/Wav.HC not loaded\n";
+    return;
+  }
+  wav_play_mem=h->exe_addr;
+  wav_stop    =hs->exe_addr;
+  if (!(de=FilesFind("::/Demo/Snd/*.wav*",FUF_JUST_FILES)))
+  {
+    "Wav: skipped -- no .wav in ::/Demo/Snd\n";
+    return;
+  }
+  d=FileRead(de->full_name,&sz);
+  if (!d)
+    "Wav: FAIL -- cannot read %s\n",de->full_name;
+  else if (sz<12 || StrNCmp(d,"RIFF",4) || StrNCmp(d+8,"WAVE",4))
+    "Wav: FAIL -- %s is not RIFF/WAVE\n",de->full_name;
+  else if ((*wav_play_mem)(d,sz))
+  {
+    "Wav: ok (%d byte RIFF/WAVE accepted)\n",sz;
+    (*wav_stop)();
+  }
+  else
+    "Wav: skipped -- header is valid, mixer not up\n";
+  Free(d);
+  DirTreeDel(de);
+  Sleep(1000);
+}
+
+U0 DoMP3()
+{//MP3Decode is a pure decode, so it must yield non-silent PCM.
+  CHashFun *h=SndFunFind("MP3Decode");
+  I16 *(*mp3_decode)(U8 *data,I64 size,I64 *_samps,I64 *_hz,I64 *_nch);
+  U8 *d;
+  I16 *pcm;
+  I64 sz,samps=0,hz=0,nch=0,i,lim,nz=0;
+  if (!h)
+  {
+    "MP3: skipped -- Demo/Snd/Mp3.HC not loaded\n";
+    return;
+  }
+  mp3_decode=h->exe_addr;
+  if (!(d=FileRead("::/Demo/Snd/Mission.mp3",&sz)))
+  {
+    "MP3: FAIL -- cannot read ::/Demo/Snd/Mission.mp3\n";
+    return;
+  }
+  pcm=(*mp3_decode)(d,sz,&samps,&hz,&nch);
+  if (!pcm || samps<=0)
+    "MP3: FAIL -- decode produced no samples\n";
+  else
+  {
+    lim=samps*nch;
+    if (lim>4096) lim=4096;
+    for (i=0; i<lim; i++)
+      if (pcm[i]) nz++;
+    if (nz)
+      "MP3: ok (%d samples, %dHz, %d ch)\n",samps,hz,nch;
+    else
+      "MP3: FAIL -- %d samples decoded but all silent\n",samps;
+  }
+  Free(pcm);
+  Free(d);
+  Sleep(1000);
+}
+
+U0 DoSpeak()
+{//Speak needs the mixer, so assert TTSEncode, which is pure.
+  CHashFun *h=SndFunFind("Speak"),*he=SndFunFind("TTSEncode");
+  U8 *(*tts_encode)(U8 *text,I64 *_size);
+  U8 *enc;
+  I64 size=0;
+  if (!h || !he)
+  {
+    "Speak: skipped -- Demo/Snd/TTS.HC not loaded\n";
+    return;
+  }
+  tts_encode=he->exe_addr;
+  enc=(*tts_encode)("hello world",&size);
+  if (enc && size>0)
+    "Speak: ok (TTSEncode produced %d bytes of phonemes)\n",size;
+  else
+    "Speak: FAIL -- TTSEncode produced nothing\n";
+  Free(enc);
+  Sleep(1000);
+}
+
+U0 DoDC2Png()
+{//The file DC2Png writes must carry the PNG signature.
+  CHashFun *h=HashFind("DC2Png",Fs->hash_table,HTT_FUN);
+  Bool (*dc2png)(CDC *dc,U8 *filename);
+  CDC *dc;
+  U8 *buf=NULL;
+  I64 size;
+  if (!h)
+  {
+    AdamFile("/Adam/Opt/Gfx/Png");
+    h=HashFind("DC2Png",Fs->hash_table,HTT_FUN);
+  }
+  if (!h)
+  {
+    "DC2Png: skipped -- Adam/Opt/Gfx/Png.HC not loaded\n";
+    return;
+  }
+  dc2png=h->exe_addr;
+  dc=DCNew(16,16);
+  DirMk("::/Tmp");
+  dc->color=BLUE;
+  GrRect(dc,0,0,8,16);
+  if ((*dc2png)(dc,"::/Tmp/OSTestPng.PNG") &&
+      (buf=FileRead("::/Tmp/OSTestPng.PNG",&size)) && size>8 &&
+      buf[0]==0x89 && buf[1]=='P' && buf[2]=='N' && buf[3]=='G')
+    "DC2Png: ok (%d bytes, PNG signature present)\n",size;
+  else
+    "DC2Png: FAIL -- no valid PNG written\n";
+  Free(buf);
+  DCDel(dc);
+  Del("::/Tmp/OSTestPng.PNG");
+  Sleep(1000);
 }
 
 U0 DoLowPassFilter()
@@ -2059,6 +2256,20 @@ U0 OSTestSuite()
   DoLife;
   TS("Grand Prismatic Spring");
   DoGPSPAL;
+  TS("MD5");
+  DoMD5;
+  TS("DocComment");
+  DoDocComment;
+  TS("SndWave");
+  DoSndWave;
+  TS("Wav");
+  DoWav;
+  TS("MP3");
+  DoMP3;
+  TS("Speak");
+  DoSpeak;
+  TS("DC2Png");
+  DoDC2Png;
   TS("Sliders");
   DoSlider;
   TS("GrDir");

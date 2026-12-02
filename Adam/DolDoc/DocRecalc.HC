@@ -1302,7 +1302,7 @@ rc_skip:
       }
     }
     num_entries++;
-    if (!full_refresh && doc_e->y>y_plot_bottom)
+    if (!full_refresh && doc_e->y>y_plot_bottom+height)
       break;
     doc_e=doc_e2;
   }

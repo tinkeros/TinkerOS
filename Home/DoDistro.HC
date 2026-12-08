@@ -32,6 +32,10 @@ U0 MakeMyISO(U8 *_out_iso_filename)
   //To save space, optionally delete dictionary.
   Del("/Distro/Adam/AutoComplete/ACDefs.DATA");
   Del("/Distro/Home/MakeHome.*");
+  Del("/Distro/Home/PersonalMenu.DD");
+  Del("/Distro/Home/PersonalMenu.DD.Z");
+  Del("/Distro/PersonalMenu.DD");
+  Del("/Distro/PersonalMenu.DD.Z");
   DirMk("/Distro/Tmp");
   DirMk("/Distro/Tmp/ScrnShots");
   RedSeaISO(out_iso_filename,"/Distro","/Distro" BOOT_DIR_KERNEL_BIN_C);

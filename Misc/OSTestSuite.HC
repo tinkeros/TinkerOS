@@ -28,7 +28,7 @@ U0 TS(U8 *desc)
            (PROGRESS_DESC_LEN-StrLen(st))>>1,CH_SPACE,st);
   Free(st);
   progress4=ts_i++;
-  progress4_max=213;
+  progress4_max=217;
   progress4_t0=ts_t0;
   *progress4_desc=0;
   RegExe("TempleOS/OSTestSuite");
@@ -276,6 +276,55 @@ U0 DoSudoku()
   }
   Sleep(1000);
   PostMsgWait(task,MSG_KEY_DOWN_UP,CH_ESC,0);
+  DeathWait(&task,TRUE);
+}
+
+U0 DoSokoban()
+{
+  CTask *task=User;
+  XTalkWait(task,"#include \"::/Apps/Sokoban/Run\";\n");
+  PostMsgWait(task,MSG_KEY_DOWN_UP,CH_SPACE,0); //"Press any key to start..."
+  Sleep(500);
+  PostMsgWait(task,MSG_KEY_DOWN_UP,0,SC_CURSOR_UP);
+  Sleep(500);
+  PostMsgWait(task,MSG_KEY_DOWN_UP,0,SC_CURSOR_DOWN);
+  Sleep(500);
+  PostMsgWait(task,MSG_KEY_DOWN_UP,0,SC_CURSOR_LEFT);
+  Sleep(500);
+  PostMsgWait(task,MSG_KEY_DOWN_UP,0,SC_CURSOR_RIGHT);
+  Sleep(1000);
+  PostMsgWait(task,MSG_KEY_DOWN_UP,CH_SHIFT_ESC,0);
+  DeathWait(&task,TRUE);
+}
+
+U0 DoMinesweeper()
+{
+  CTask *task=User;
+  XTalkWait(task,"#include \"::/Apps/Minesweeper/Run\";\n");
+  PostMsgWait(task,MSG_KEY_DOWN_UP,CH_SPACE,0); //"Press any key to start..."
+  Sleep(500);
+  //Its grid is centered in a fixed 640x480 play area, so on a 640-wide
+  //screen the middle of the screen is a cell.
+  PostMsgWait(task,MSG_MS_L_DOWN_UP,GR_WIDTH/2,GR_HEIGHT/2);
+  Sleep(1000);
+  PostMsgWait(task,MSG_KEY_DOWN_UP,CH_SHIFT_ESC,0);
+  DeathWait(&task,TRUE);
+}
+
+U0 DoSolitaire()
+{
+  I64 i;
+  CTask *task=User;
+  XTalkWait(task,"#include \"::/Apps/Solitaire/Run\";\n");
+  PostMsgWait(task,MSG_KEY_DOWN_UP,CH_SPACE,0); //"Press any key to start..."
+  Sleep(500);
+  for (i=0; i<3; i++)
+  { //The stock is a SOL_CARD_W x SOL_CARD_H card at (10,10); deal off it.
+    PostMsgWait(task,MSG_MS_L_DOWN_UP,10+56/2,10+78/2);
+    Sleep(1000);
+  }
+  Sleep(1000);
+  PostMsgWait(task,MSG_KEY_DOWN_UP,CH_SHIFT_ESC,0);
   DeathWait(&task,TRUE);
 }
 
@@ -2302,8 +2351,16 @@ U0 OSTestSuite()
   DoChess;
   TS("Sudoku");
   DoSudoku;
+  TS("Sokoban");
+  DoSokoban;
+  TS("Minesweeper");
+  DoMinesweeper;
   TS("Wordle");
   DoWordle;
+  TS("Cards");
+  TSFileChar("::/Demo/Games/Cards/CardsDemo",2000,CH_SHIFT_ESC);
+  TS("Solitaire");
+  DoSolitaire;
   if (GR_WIDTH == 640)
   {
     TS("AfterEgypt");

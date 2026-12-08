@@ -8,38 +8,59 @@ $FG,5$User Skills Required to Understand HolyC$FG$
 
 * Knowledge of $FG,2$C++$FG$ classes, constexpr and structured exception handling.
 
-$FG,5$User Skills Desired$FG$
+$FG,5$User Skills assumed to use TinkerOS$FG$
 
 * Knowledge of the $FG,2$TempleOS$FG$ operating system.
 
+$FG,5$User Skills assumed to program on TinkerOS$FG$
+
+* Knowledge of HolyC
+
+* Knowledge of the TempleOS/TinkerOS API functions (see documentation F1 in the OS or $FG,4$$TX,"https://tinkeros.github.io",HTML="https://tinkeros.github.io"$$FG$ online)
+
 $FG,5$Supported Hardware$FG$
 
-* $FG,4$$TX,"x86_64",HTML="http://en.wikipedia.org/wiki/Amd64#AMD64"$$FG$ PC compatible computer.  (Obviously, you need 64-bit hardware for a 64-bit operating system.)
+* $FG,4$$TX,"x86_64",HTML="http://en.wikipedia.org/wiki/Amd64#AMD64"$$FG$ PC compatible computer.
 
 * A graphic card with a VGA BIOS that supports VBE video modes
 
-* PS/2 keyboards and mice (sometimes USB emulation of PS/2 works if you are lucky)
+* PS/2 keyboards and mice (sometimes USB emulation of PS/2 works for older versions of TinkerOS), USB keyboards/mice will likely just work with recent versions.
 
-* Minimum $TX,"1024Meg",D="DD_MEM_MIN_MEG"$ RAM.
+* Minimum 2GB RAM, might boot on less, but run out of memory for some apps.
 
-* Internal PC Speaker.
+* Intel HD Audio or Internal PC Speaker.
 
 * CD/DVD-ROMs (IDE or SATA, not SCSI)
 
 * ATA and SATA hard drives (not NVME)
 
-* Legacy/CSM booting
+* Legacy/CSM booting should work, UEFI boot works on many machines using ReBIOS (try USB boot image)
 
-$FG,5$Unsupported Hardware$FG$
+* Networking PCnet and E1000 based adapter may just work, USB ethernet likely works  $FG,5$#include "/Demo/Net/Start";$FG$
 
-* UEFI / Secure Boot
+* USB Booting (to a ramdisk loaded into memory via USB or from USB)
 
-* USB (you can boot TOS from a ramdisk loaded into memory via USB, but once booted there is currently no USB support for USB devices however future USB support is planned soon)
+* USB Mass Storage devices (one FAT32 or RedSea partition)
+
+* USB WebCams $FG,5$#include "/Apps/WebCam/WebCam";$FG$ and run $FG,5$WebCam;$FG$
+
+* USB CDC/Serial devices should be auto assigned a virtual COM port see $FG,5$CommRep;$FG$
+
+* VirtualBox VMs are well supported, including seamless mouse and easy file transfers in an out.
+
+* Legacy PCI/PCIe parallel port and serial port cards may "just work" if you're lucky.
+
+* Legacy OPL2 sound devices may work with extra setup see (/Demo/Snd/OPL2.HC), examples (OPL2LPT/OPL3LPT via parallel port, FM801 PCI sound cards may work, real ISA sound cards should work if you are lucky to have one of the very rare 64-bit machines with an ISA slot!)
+
+$FG,5$Unsupported Hardware / Features$FG$
+
+* Secure Boot.
 
 * No graphics acceleration.
 
-* No sound cards.
-
-* Pretty much everything, like TempleOS, TinkerOS has no drivers for the vast majority of hardware devices.
+* Other USB/PCI/PCIE devices not listed above.
 
 TinkerOS can run on systems $FG,4$$LK,"TempleOS",A="FI:::/Doc/TempleOS/Requirements.DD"$$FG$ supports.
+
+If you do not want to run TinkerOS baremetal or inside a VM you can have a very good TempleOS/TinkerOS like experience by using $FG,4$$TX,"Tinkwanios",HTML="https://github.com/tinkeros/Tinkwanios"$$FG$ instead on top of Linux or Windows on a PC or even on a Raspberry PI OS arm64 board.
+

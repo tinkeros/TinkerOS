@@ -1,0 +1,21 @@
+$WW,1$$FG,14$$TX+CX,"Solitaire"$$FG$
+
+$TX+CX,"Klondike Card Game"$
+
+Build the four top foundation piles up from Ace to King in each suit.
+Stack cards on the table in descending order, alternating colors.
+
+$FG,10$Controls$FG$
+  $FG,11$Left click / drag$FG$ - Pick up and move cards
+  $FG,11$Click stock$FG$       - Draw a card (click empty stock to recycle)
+  $FG,11$Double / Right click$FG$ - Send card to a foundation
+  $FG,11$A$FG$                 - Auto-complete (when all cards are face up)
+  $FG,11$N$FG$                 - New game
+  $FG,11$ESC$FG$               - Quit
+
+$FG,10$Objective$FG$
+  Move all 52 cards onto the foundation piles, Ace through King.
+
+$FG,10$Tips$FG$
+  Only Kings (or runs starting with a King) may be placed on an empty column.
+  Reveal face-down table cards early to open up more moves.

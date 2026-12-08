@@ -12,7 +12,8 @@ if (IsDir("::/3rdParty") && IsDir("::/3rdParty/Apps"))
 if (IsDir("::/Community"))
   MenuScan("::/Community/Icon*.DD*");
 MenuScan("::/Demo/Games/Icons/*.DD*");
-MenuApps("Fun Games\0Emulators\0Text Adventures\0"
+MenuScan("::/Adam/Icons/*.DD*");
+MenuApps("Apps\0Fun Games\0Emulators\0Text Adventures\0"
       "Unfun Games\0Code Scraps\0Nongames\0");
 MenuFile("::/Misc/PersonalMenuFoot.DD");
 #ifdef personal_menu_file

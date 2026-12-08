@@ -14,8 +14,8 @@ public Bool usb_automount=FALSE;
 
 U0 UsbMountTask(U8 *data)
 {//Mount stick data (usb_fn index), tell in the top bar, open a terminal on it.
-  I64 k=data;
-  U8 let,buf[STR_LEN];
+  I64 let,k=data;
+  U8 buf[STR_LEN];
   if (!UsbDevLets(k) && (let=UsbMount(k)))
   {
     TopBarMsg("+USB DRV %s",UsbLetsStr(buf,UsbDevLets(k)));

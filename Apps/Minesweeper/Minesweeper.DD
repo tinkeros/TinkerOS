@@ -1,0 +1,26 @@
+$WW,1$$FG,14$$TX+CX,"Minesweeper"$$FG$
+
+$TX+CX,"Clear the Minefield"$
+
+Reveal every safe square on the grid without detonating a mine.  Numbers
+tell you how many mines are adjacent to that square.
+
+$FG,10$Controls$FG$
+  $FG,11$Arrow Keys$FG$      - Move cursor
+  $FG,11$Space / Enter$FG$   - Reveal square
+  $FG,11$F$FG$               - Flag / unflag square as suspected mine
+  $FG,11$D$FG$               - Change difficulty
+  $FG,11$R$FG$               - Restart
+  $FG,11$ESC$FG$             - Quit
+
+$FG,10$Chord Rule$FG$
+  Pressing Space on a revealed number reveals all adjacent unflagged squares
+  at once, IF the correct number of adjacent flags is already placed.
+
+$FG,10$Objective$FG$
+  Reveal all non-mine squares.  Hitting a mine ends the game immediately.
+
+$FG,10$Tips$FG$
+  Start in corners or edges -- they usually open up large safe areas.  A square
+  showing 1 that borders only one covered square must have its mine there.
+  Chord aggressively once flags are placed to speed up clearing.

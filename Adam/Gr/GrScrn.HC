@@ -22,6 +22,7 @@ Bool use_slower_safe_gfx=IsHypervisorPresent;
 
 I64 BlotGlblCnt,CacheGlblCnt,DrawGlblCnt,GrSethHelperSema=0,GrSethHelperCnt=1,*output_dst=text.fb_alias,*output_dst2=text.fb_alias;
 U8 *scrn_src=gr.dc2->body;
+CTask *GrSethHelperOwner=NULL;
 
 // This causes issues with some virtualization software/hardware
 // but is not a big deal for most.
@@ -34,37 +35,53 @@ if (use_slower_safe_gfx)
   output_dst2=text.raw_scrn_img2;
 }
 
+U0 GrSethHelperLock()
+{
+  while (LBts(&GrSethHelperSema,0))
+  {
+    if (GrSethHelperOwner && !TaskValidate(GrSethHelperOwner))
+    {//The holder was killed mid-dispatch.  Release on its behalf and retry.
+      GrSethHelperOwner=NULL;
+      LBtr(&GrSethHelperSema,0);
+    }
+    Yield;
+  }
+  GrSethHelperOwner=Fs;
+}
+
+U0 GrSethHelperUnlock()
+{
+  GrSethHelperOwner=NULL;
+  LBtr(&GrSethHelperSema,0);
+}
+
 #help_index "Video"
 public U0 SetGrSethHelperCnt(I64 cnt=-1)
 {//Set number of Seth cores to help render graphics, -1 for default
-  while (GrSethHelperSema)
-  {
-    Yield;
-  }
-  PUSHFD
-  CLI
+  I64 new_cnt;
   if (cnt<0)
   {
-    GrSethHelperCnt=mp_cnt/2;
-    if (GR_WIDTH==640&&GrSethHelperCnt>2)
+    new_cnt=mp_cnt/2;
+    if (GR_WIDTH==640&&new_cnt>2)
     {
-      GrSethHelperCnt=2;
+      new_cnt=2;
     }
-    if (GR_WIDTH>800&&GrSethHelperCnt>3)
+    if (GR_WIDTH>800&&new_cnt>3)
     {
-      GrSethHelperCnt=3;
+      new_cnt=3;
     }
   }
   else
   {
-    GrSethHelperCnt=cnt;
+    new_cnt=cnt;
   }
-  if (GrSethHelperCnt>mp_cnt-1)
+  if (new_cnt>mp_cnt-1)
   {
-    GrSethHelperCnt=mp_cnt-1;
+    new_cnt=mp_cnt-1;
   }
-  lock GrSethHelperSema=0;
-  POPFD
+  GrSethHelperLock;
+  GrSethHelperCnt=new_cnt;
+  GrSethHelperUnlock;
 }
 
 SetGrSethHelperCnt(0);  // Use default
@@ -555,63 +572,69 @@ U0 GrDoFinalScaling()
 
 U0 DCBlotColor8(CDC *dc,CDC *img)
 {
-  I64 i,*PBlotGlblCnt=&BlotGlblCnt+dev.uncached_alias;
-  if (GrSethHelperCnt>0&&dc==gr.dc2&&img==gr.dc)
+  I64 i,cnt=0,*PBlotGlblCnt=&BlotGlblCnt+dev.uncached_alias;
+  if (dc==gr.dc2&&img==gr.dc)
   {
-    lock BlotGlblCnt=0;
-    for (i=1; i<1+GrSethHelperCnt; i++)
-      MPInt(I_BLOT,i);
-    while (*PBlotGlblCnt != GrSethHelperCnt)
+    GrSethHelperLock;
+    cnt=GrSethHelperCnt;
+    if (cnt>0)
     {
-      Yield;
+      lock BlotGlblCnt=0;
+      for (i=1; i<1+cnt; i++)
+        MPInt(I_BLOT,i);
+      while (*PBlotGlblCnt != cnt)
+      {
+        Yield;
+      }
     }
+    GrSethHelperUnlock;
   }
-  else
-  {
+  if (cnt<1)
     DCBlotColor80(dc,img);
-  }
 }
 
 
 U0 GrPartialUpdate(U64 *screen)
 {
-  I64 i,*PDrawGlblCnt=&DrawGlblCnt+dev.uncached_alias;
-  if (GrSethHelperCnt>0)
+  I64 i,cnt,*PDrawGlblCnt=&DrawGlblCnt+dev.uncached_alias;
+  GrSethHelperLock;
+  cnt=GrSethHelperCnt;
+  if (cnt>0)
   {
     lock DrawGlblCnt=0;
-    for (i=1; i<1+GrSethHelperCnt; i++)
+    for (i=1; i<1+cnt; i++)
       MPInt(I_REDRAW,i);
-    while (*PDrawGlblCnt != GrSethHelperCnt)
+    while (*PDrawGlblCnt != cnt)
     {
       Yield;
     }
   }
-  else
-  {
+  GrSethHelperUnlock;
+  if (cnt<1)
     GrPartialUpdate0(screen);
-  }
   if (output_dst!=text.fb_alias)
     MemCpy64(text.fb_alias, text.raw_scrn_image, text.buffer_size/8);
 }
 
 U0 GrUpdateCache(U8 *src_start)
 {
-  I64 i,*PCacheGlblCnt=&CacheGlblCnt+dev.uncached_alias;
+  I64 i,cnt,*PCacheGlblCnt=&CacheGlblCnt+dev.uncached_alias;
+  GrSethHelperLock;
   scrn_src=src_start;
-  if (GrSethHelperCnt>0)
+  cnt=GrSethHelperCnt;
+  if (cnt>0)
   {
     lock CacheGlblCnt=0;
-    for (i=1; i<1+GrSethHelperCnt; i++)
+    for (i=1; i<1+cnt; i++)
       MPInt(I_UPDATE_CACHE,i);
-    while (*PCacheGlblCnt != GrSethHelperCnt)
+    while (*PCacheGlblCnt != cnt)
     {
       Yield;
     }
   }
-  else
-  {
+  GrSethHelperUnlock;
+  if (cnt<1)
     MemCpy64(gr.screen_cache,src_start, text.buffer_size/32);  //TODO pitch
-  }
 }
 
 
@@ -756,7 +779,6 @@ U0 GrUpdateVGAGraphics()
 U0 GrUpdateScrn()
 {//Called by the Window Manager HERE, 30 times a second.
   CDC *dc;
-  lock GrSethHelperSema++;
   if (!Bt(&sys_run_level,RLf_VGA)) //if text mode
     GrUpdateTasks;
   else
@@ -780,7 +802,6 @@ U0 GrUpdateScrn()
   {
     GrUpdateVGAGraphics;
   }
-  lock GrSethHelperSema=0;
 }
 
 public U0 ToggleBlink()
@@ -796,8 +817,12 @@ public U0 ToggleScroll()
 interrupt U0 DCBlotColor8Irq()
 {
   U64 b,j,*src=gr.dc->body,*b0=gr.dc2->body;
-  I64 k,d0=gr.dc->width_internal*gr.dc->height/8;
-  for (k=(Gs->num-1)*d0/GrSethHelperCnt; k<Gs->num*d0/GrSethHelperCnt; k++)
+  I64 k,k_start,k_end,d0=gr.dc->width_internal*gr.dc->height/8;
+  k_start=(Gs->num-1)*d0/GrSethHelperCnt;
+  k_end  =  Gs->num   *d0/GrSethHelperCnt;
+  src+=k_start;
+  b0 +=k_start;
+  for (k=k_start; k<k_end; k++)
   {
     j=*src++;
     if (j!=0xFFFFFFFFFFFFFFFF)
@@ -811,12 +836,9 @@ interrupt U0 DCBlotColor8Irq()
       if (j.u8[5]!=TRANSPARENT) b.u8[5]=j.u8[5];
       if (j.u8[6]!=TRANSPARENT) b.u8[6]=j.u8[6];
       if (j.u8[7]!=TRANSPARENT) b.u8[7]=j.u8[7];
-      b0++;
+      *b0=b;
     }
-    else
-    {
-      b0++;
-    }
+    b0++;
   }
   lock BlotGlblCnt++;
   *(dev.uncached_alias+LAPIC_EOI)(U32 *)=0;

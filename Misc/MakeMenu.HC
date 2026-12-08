@@ -170,7 +170,7 @@ U0 MenuCat(U8 *title)
   MenuRowFlush;
   DocPrint(menu_doc,"\n\n");
   MenuSpaces((MENU_COLS-StrLen(title))/2);
-  DocPrint(menu_doc,"$$FG,5$$%s$$FG$$\n",title);
+  DocPrint(menu_doc,"$$FG,5$$%s$$FG$$\n\n",title);
 }
 
 I64 MenuAppCmp(CMenuItem *e1,CMenuItem *e2)

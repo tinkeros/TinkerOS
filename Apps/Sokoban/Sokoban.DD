@@ -1,0 +1,23 @@
+$WW,1$$FG,14$$TX+CX,"Sokoban"$$FG$
+
+$TX+CX,"Push All Boxes to the Goals"$
+
+Push every crate onto a goal square.  You can only push, never pull -- plan
+carefully or you will box yourself into a corner!
+
+$FG,10$Controls$FG$
+  $FG,11$Arrow Keys$FG$   - Move player / push adjacent box
+  $FG,11$U$FG$            - Undo last move
+  $FG,11$R$FG$            - Restart current level
+  $FG,11$N$FG$            - Next level
+  $FG,11$P$FG$            - Previous level
+  $FG,11$ESC$FG$          - Quit
+
+$FG,10$Objective$FG$
+  Push all boxes (brown squares) onto the goal markers (X marks).  When a box
+  sits on a goal it changes color.  Place all boxes on goals to complete the level.
+
+$FG,10$Tips$FG$
+  Never push a box into a corner unless that corner is a goal.  Never push a box
+  along a wall if it would trap it against a non-goal corner.  Use Undo freely --
+  it is there for a reason.  Think several moves ahead before pushing.

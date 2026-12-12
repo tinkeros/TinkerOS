@@ -32,7 +32,7 @@ class CDeck
   I64   top;
 };
 
-U8 cards_rank_buf[4];
+U8 cards_rank_buf[4] = {0, 0, 0, 0};
 
 U8 *cards_rank_names[14] = {"","Ace","Two","Three","Four","Five","Six","Seven",
                              "Eight","Nine","Ten","Jack","Queen","King"};
@@ -202,6 +202,8 @@ I64 HandValue(CCard *hand, I64 n)
 
 U8   cards_glyph_mask[4][CARDS_GLYPH_MAX+1][CARDS_GLYPH_DIM*CARDS_GLYPH_DIM];
 Bool cards_glyph_ready[4][CARDS_GLYPH_MAX+1];
+MemSet(cards_glyph_mask, 0, sizeof(cards_glyph_mask));
+MemSet(cards_glyph_ready, 0, sizeof(cards_glyph_ready));
 
 Bool CardsInCircle(F64 u, F64 v, F64 cu, F64 cv, F64 r)
 {

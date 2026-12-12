@@ -24,21 +24,21 @@
 
 U8 gfloor[MAX_GH * MAX_GW];
 U8 gobjs[MAX_GH * MAX_GW];
-I64 gw, gh;
-I64 player_x, player_y;
-I64 boxes_on_goal;
-I64 total_goals;
-I64 moves, pushes;
-I64 cur_level;
-Bool level_done;
-Bool running;
+I64 gw = 0, gh = 0;
+I64 player_x = 0, player_y = 0;
+I64 boxes_on_goal = 0;
+I64 total_goals = 0;
+I64 moves = 0, pushes = 0;
+I64 cur_level = 0;
+Bool level_done = FALSE;
+Bool running = FALSE;
 
 I64 undo_px[UNDO_MAX], undo_py[UNDO_MAX];
 I64 undo_bx[UNDO_MAX], undo_by[UNDO_MAX];
-I64 undo_top;
+I64 undo_top = 0;
 
-U64 g_seed;
-U64 g_rng;
+U64 g_seed = 0;
+U64 g_rng = 0;
 U8 gvisit[MAX_GH * MAX_GW];
 I64 stk_x[MAX_GH * MAX_GW];
 I64 stk_y[MAX_GH * MAX_GW];
@@ -600,6 +600,16 @@ U0 Undo()
 U0 Sokoban()
 {
   I64 arg1, arg2;
+
+  ArrayZero(gfloor, MAX_GH * MAX_GW);
+  ArrayZero(gobjs, MAX_GH * MAX_GW);
+  ArrayZero(gvisit, MAX_GH * MAX_GW);
+  ArrayZero(stk_x, MAX_GH * MAX_GW);
+  ArrayZero(stk_y, MAX_GH * MAX_GW);
+  ArrayZero(undo_px, UNDO_MAX);
+  ArrayZero(undo_py, UNDO_MAX);
+  ArrayZero(undo_bx, UNDO_MAX);
+  ArrayZero(undo_by, UNDO_MAX);
 
   g_seed = RandI64;
 

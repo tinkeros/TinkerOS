@@ -15,17 +15,17 @@ Bool grid_rev[MAX_GH * MAX_GW];
 Bool grid_flag[MAX_GH * MAX_GW];
 U8 grid_adj[MAX_GH * MAX_GW];
 
-I64 gw, gh, mine_count, cs;
-I64 cur_x, cur_y;
-I64 need_rev;
-I64 done_rev;
-I64 flags_placed;
-Bool first_click;
-Bool game_over, game_won, running;
-I64 diff;
-F64 start_time;
-I64 ex, ey;
-I64 ms_best[3];
+I64 gw = 0, gh = 0, mine_count = 0, cs = 0;
+I64 cur_x = 0, cur_y = 0;
+I64 need_rev = 0;
+I64 done_rev = 0;
+I64 flags_placed = 0;
+Bool first_click = FALSE;
+Bool game_over = FALSE, game_won = FALSE, running = FALSE;
+I64 diff = 0;
+F64 start_time = 0.0;
+I64 ex = 0, ey = 0;
+I64 ms_best[3] = {0, 0, 0};
 RegDft("TinkerOS/Minesweeper","ms_best[0]=0; ms_best[1]=0; ms_best[2]=0;\n");
 RegExe("TinkerOS/Minesweeper");
 
@@ -481,6 +481,13 @@ U0 DrawIt(CTask *task, CDC *dc)
 U0 Minesweeper()
 {
   I64 arg1, arg2;
+
+  ArrayZero(mine_grid, MAX_GH * MAX_GW);
+  ArrayZero(grid_rev, MAX_GH * MAX_GW);
+  ArrayZero(grid_flag, MAX_GH * MAX_GW);
+  ArrayZero(grid_adj, MAX_GH * MAX_GW);
+  ArrayZero(qx, QSIZE);
+  ArrayZero(qy, QSIZE);
 
   diff = 0;
   InitGame;

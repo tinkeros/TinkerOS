@@ -49,23 +49,23 @@ CSolPile g_sol_waste;
 CSolPile g_sol_found[4];
 CSolPile g_sol_tab[7];
 
-Bool g_sol_won;
-Bool g_sol_autocomplete;
-I64 g_sol_moves;
+Bool g_sol_won = FALSE;
+Bool g_sol_autocomplete = FALSE;
+I64 g_sol_moves = 0;
 
-Bool g_sol_drag;
-I64 g_sol_drag_pid;
-I64 g_sol_drag_idx;
-I64 g_sol_drag_n;
+Bool g_sol_drag = FALSE;
+I64 g_sol_drag_pid = 0;
+I64 g_sol_drag_idx = 0;
+I64 g_sol_drag_n = 0;
 CCard g_sol_drag_cards[52];
-I64 g_sol_grab_dx;
-I64 g_sol_grab_dy;
-I64 g_sol_mx, g_sol_my;
+I64 g_sol_grab_dx = 0;
+I64 g_sol_grab_dy = 0;
+I64 g_sol_mx = 0, g_sol_my = 0;
 
-Bool g_sol_anim;
-CDC *g_sol_canvas;
-I64 g_sol_anim_found;
-I64 g_sol_anim_timer;
+Bool g_sol_anim = FALSE;
+CDC *g_sol_canvas = NULL;
+I64 g_sol_anim_found = 0;
+I64 g_sol_anim_timer = 0;
 CSolFly g_sol_fly[SOL_MAX_FLY];
 
 
@@ -702,6 +702,13 @@ U0 SolDrawIt(CTask *task, CDC *dc)
 U0 Solitaire()
 {
   I64 arg1, arg2, msg;
+
+  ZeroClass(&g_sol_stock);
+  ZeroClass(&g_sol_waste);
+  ArrayZero(g_sol_found, 4);
+  ArrayZero(g_sol_tab, 7);
+  ArrayZero(g_sol_drag_cards, 52);
+  ArrayZero(g_sol_fly, SOL_MAX_FLY);
 
   card_w = SOL_CARD_W;
   card_h = SOL_CARD_H;

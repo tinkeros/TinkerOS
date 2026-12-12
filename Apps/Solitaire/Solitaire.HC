@@ -718,6 +718,8 @@ U0 Solitaire()
   "\n$FG,14$Press any key to start...$FG$\n";
   GetKey;
   DocClear;
+
+  Fs->win_inhibit |= WIF_SELF_MS_L | WIF_SELF_MS_R;
   Fs->draw_it = &SolDrawIt;
 
   try
